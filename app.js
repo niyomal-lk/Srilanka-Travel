@@ -118,6 +118,3 @@ document.getElementById("locBtn").addEventListener("click", () => {
 });
 
 renderPlaces();
-    
-    
-  
