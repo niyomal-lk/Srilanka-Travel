@@ -1,4 +1,5 @@
-const places = [
+
+  const places = [
   {
     name: "සීගිරිය (Sigiriya Rock Fortress)",
     lat: 7.9570,
@@ -150,4 +151,109 @@ const places = [
     name: "නකල්ස් කඳු වැටිය (Knuckles Range)",
     lat: 7.4600,
     lng: 80.7800,
-    image: "
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Knuckles_Mountain_Range.jpg/800px-Knuckles_Mountain_Range.jpg",
+    desc: "ලෝක උරුම වනාන්තරයක් වන මෙය කඳු නැගීම, දියඇලි සහ කෑම්පින් වලට කදිම ස්ථානයකි."
+  },
+  {
+    name: "සිංහරාජ වනාන්තරය (Sinharaja Forest)",
+    lat: 6.4056,
+    lng: 80.4222,
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Sinharaja_Forest_Reserve.jpg/800px-Sinharaja_Forest_Reserve.jpg",
+    desc: "ශ්‍රී ලංකාවට ආවේණික සතුන් සහ ශාක වලින් පිරුණු ලෝක උරුම නිවර්තන වැසි වනාන්තරය."
+  },
+  {
+    name: "පේරාදෙණිය උද්භිද උද්‍යානය (Royal Botanical Gardens)",
+    lat: 7.2696,
+    lng: 80.5955,
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Royal_Botanical_Gardens_Peradeniya.jpg/800px-Royal_Botanical_Gardens_Peradeniya.jpg",
+    desc: "ඕකිඩ් මන්දිරය, යෝධ බම්බු සහ අලංකාර උද්‍යාන මංතීරු වලින් සමන්විත සුන්දර මල් වත්ත."
+  },
+  {
+    name: "කොළඹ - ගාලු මුවදොර (Galle Face Green)",
+    lat: 6.9244,
+    lng: 79.8431,
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Galle_Face_Green_Colombo.jpg/800px-Galle_Face_Green_Colombo.jpg",
+    desc: "හිරු බැස යන සැන්දෑව, රසවත් වීදි ආහාර (Street Food) සහ සරුංගල් යැවීමට කොළඹ ජනප්‍රියම තැන."
+  }
+];
+
+let userLocation = null;
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371; // km
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return (R * c).toFixed(1);
+}
+
+function renderPlaces(filterText = "") {
+  const container = document.getElementById("placesContainer");
+  container.innerHTML = "";
+
+  const filtered = places.filter(p =>
+    p.name.toLowerCase().includes(filterText.toLowerCase()) ||
+    p.desc.toLowerCase().includes(filterText.toLowerCase())
+  );
+
+  filtered.forEach(place => {
+    let distText = "📍 දුර බැලීමට උඩ බොත්තම ඔබන්න";
+    let mapUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+
+    if (userLocation) {
+      const km = calculateDistance(userLocation.lat, userLocation.lng, place.lat, place.lng);
+      distText = `📍 ඔබේ ස්ථානයේ සිට: ${km} km`;
+      mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${place.lat},${place.lng}`;
+    }
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <img 
+        src="${place.image}" 
+        alt="${place.name}" 
+        loading="lazy" 
+        onerror="this.onerror=null; this.src='https://via.placeholder.com/800x500/0f766e/ffffff?text=${encodeURIComponent(place.name)}';"
+      />
+      <div class="card-body">
+        <div class="card-title">${place.name}</div>
+        <div class="card-desc">${place.desc}</div>
+        <div class="distance-badge">${distText}</div>
+        <a class="map-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Google Maps වලින් යන්න</a>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  renderPlaces(e.target.value);
+});
+
+document.getElementById("locBtn").addEventListener("click", () => {
+  const status = document.getElementById("statusMsg");
+  if (!navigator.geolocation) {
+    status.textContent = "ඔබේ browser එක GPS support කරන්නේ නැහැ.";
+    return;
+  }
+  status.textContent = "ඔබේ ස්ථානය සොයමින් පවතී...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      userLocation = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude
+      };
+      status.textContent = "✅ දුර හරියටම ගණනය කළා!";
+      renderPlaces(document.getElementById("searchInput").value);
+    },
+    () => {
+      status.textContent = "Location permission දීලා නැහැ. Settings වලින් Allow කරන්න.";
+    }
+  );
+});
+
+renderPlaces();
