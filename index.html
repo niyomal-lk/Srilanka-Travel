@@ -6,6 +6,8 @@
   <title>Lanka Go - Sri Lanka Travel Guide</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -18,7 +20,10 @@
   </div>
 
   <header>
-    <h1>🌴 Lanka Go</h1>
+    <div class="header-top">
+      <h1>🌴 Lanka Go</h1>
+      <button id="installBtn" type="button">⬇️ Install App</button>
+    </div>
     <p>ශ්‍රී ලංකාවේ ලස්සනම සංචාරක ස්ථාන, දුර සහ මාර්ග සිතියම්</p>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="ස්ථානයක් සොයන්න... (උදා: Sigiriya, Ella)" />
@@ -30,7 +35,8 @@
   <main>
     <div id="placesContainer" class="grid"></div>
   </main>
-<footer class="about-section">
+
+  <footer class="about-section">
     <div class="about-box">
       <h3>About</h3>
       <p>
@@ -41,6 +47,7 @@
       </p>
     </div>
   </footer>
+
   <script src="app.js"></script>
 </body>
 </html>
