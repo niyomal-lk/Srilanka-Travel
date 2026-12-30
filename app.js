@@ -28,6 +28,34 @@ const places = [
 
 let userLocation = null;
 
+function applyTheme(mode) {
+  const isDark = mode === "dark";
+  document.body.classList.toggle("dark", isDark);
+  const themeBtn = document.getElementById("themeBtn");
+  if (themeBtn) {
+    themeBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute("content", isDark ? "#042f2e" : "#0f766e");
+  }
+  localStorage.setItem("lankago_theme", isDark ? "dark" : "light");
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem("lankago_theme");
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved || (prefersDark ? "dark" : "light"));
+
+  const themeBtn = document.getElementById("themeBtn");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = document.body.classList.contains("dark") ? "light" : "dark";
+      applyTheme(next);
+    });
+  }
+})();
+
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
