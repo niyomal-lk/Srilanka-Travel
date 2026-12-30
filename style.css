@@ -283,3 +283,68 @@ header {
   color: var(--muted);
   font-weight: 600;
 }
+.emergency-section {
+  max-width: 1200px;
+  margin: 28px auto 0;
+  padding: 0 16px;
+}
+
+.emergency-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.emergency-box h3 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.emergency-sub {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.emergency-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.emergency-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.emergency-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.e-icon {
+  font-size: 1.5rem;
+}
+
+.emergency-card strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.e-num {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 2px;
+}
