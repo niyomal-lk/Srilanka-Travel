@@ -18,9 +18,36 @@ header {
   padding: 32px 16px;
 }
 
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
 header h1 {
   font-size: 2rem;
-  margin-bottom: 8px;
+  margin: 0;
+}
+
+#installBtn {
+  background: #facc15;
+  color: #1f2937;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s, background 0.2s;
+}
+
+#installBtn:hover {
+  background: #fde047;
+  transform: scale(1.04);
 }
 
 header p {
@@ -150,6 +177,7 @@ main {
 .map-btn:hover {
   background: #115e59;
 }
+
 /* Splash Screen Styles */
 #splash-screen {
   position: fixed;
@@ -217,6 +245,7 @@ main {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
 /* About Box Styles */
 .about-section {
   max-width: 900px;
