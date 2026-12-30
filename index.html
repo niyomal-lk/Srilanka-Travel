@@ -22,6 +22,7 @@
   <header>
     <div class="header-top">
       <h1>🌴 Lanka Go</h1>
+      <a id="installBtn" href="https://github.com/niyomal-lk/Srilanka-Travel/releases/download/v1.0/Srilanka_Traveling.apk" download>⬇️ Download APK</a>
     </div>
     <p>ශ්‍රී ලංකාවේ ලස්සනම සංචාරක ස්ථාන, දුර සහ මාර්ග සිතියම්</p>
     <div class="controls">
@@ -49,6 +50,27 @@
 
   <script src="app.js"></script>
   <script>
+    // App එක ඇතුළෙන් (APK / PWA) open කළාම Download button එක auto hide කරන්න
+    (function () {
+      var btn = document.getElementById("installBtn");
+      if (!btn) return;
+
+      var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      var isAndroidApp = /wv|WebView/i.test(navigator.userAgent);
+      var alreadyDownloaded = localStorage.getItem("lankago_apk_downloaded") === "true";
+
+      if (isStandalone || isAndroidApp || alreadyDownloaded) {
+        btn.style.display = "none";
+      }
+
+      btn.addEventListener("click", function () {
+        localStorage.setItem("lankago_apk_downloaded", "true");
+        setTimeout(function () {
+          btn.style.display = "none";
+        }, 1500);
+      });
+    })();
+
     setTimeout(function () {
       var splash = document.getElementById("splash-screen");
       if (splash) {
