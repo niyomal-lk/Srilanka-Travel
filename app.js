@@ -257,3 +257,12 @@ document.getElementById("locBtn").addEventListener("click", () => {
 });
 
 renderPlaces();
+// Splash Screen Hide Logic
+window.addEventListener("load", () => {
+  const splash = document.getElementById("splash-screen");
+  if (splash) {
+    setTimeout(() => {
+      splash.classList.add("hide");
+    }, 2000); // තත්පර 2කින් (2000ms) splash screen එක නැතිවෙයි
+  }
+});
