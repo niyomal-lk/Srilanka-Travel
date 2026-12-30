@@ -22,12 +22,15 @@
   <header>
     <div class="header-top">
       <h1>🌴 Lanka Go</h1>
-      <a id="installBtn" href="https://github.com/niyomal-lk/Srilanka-Travel/releases/download/v1.0/Srilanka_Traveling.apk" download>⬇️ Download APK</a>
+      <div class="header-actions">
+        <button id="themeBtn" type="button" class="theme-btn" aria-label="Toggle dark mode">🌙 Dark</button>
+        <a id="installBtn" href="https://github.com/niyomal-lk/Srilanka-Travel/releases/download/v1.0/Srilanka_Traveling.apk" download>⬇️ Download APK</a>
+      </div>
     </div>
     <p>ශ්‍රී ලංකාවේ ලස්සනම සංචාරක ස්ථාන, දුර සහ මාර්ග සිතියම්</p>
     <div class="controls">
       <input type="text" id="searchInput" placeholder="ස්ථානයක් සොයන්න... (උදා: Sigiriya, Ella)" />
-      <button id="locBtn">📍 මගේ දුර පෙන්වන්න</button>
+      <button id="locBtn" type="button">📍 මගේ දුර පෙන්වන්න</button>
     </div>
     <p id="statusMsg"></p>
   </header>
@@ -50,7 +53,6 @@
 
   <script src="app.js"></script>
   <script>
-    // App එක ඇතුළෙන් (APK / PWA) open කළාම Download button එක auto hide කරන්න
     (function () {
       var btn = document.getElementById("installBtn");
       if (!btn) return;
