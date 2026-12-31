@@ -85,4 +85,124 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
 
 async function fetchWikiImage(wikiTitle) {
   try {
-    const res = await fetch
+    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.thumbnail?.source || data.originalimage?.source || null;
+  } catch (e) { return null; }
+}
+
+function renderPlaces(filterText = "", highlightName = "") {
+  const container = document.getElementById("placesContainer");
+  if (!container) return;
+  container.innerHTML = "";
+  const query = filterText.toLowerCase();
+
+  let filtered = places.filter(p => {
+    const match = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+    if (!match) return false;
+    if (activeCategory === "all") return true;
+    if (activeCategory === "favorites") return favorites.includes(p.name);
+    if (activeCategory === "visited") return visitedPlaces.includes(p.name);
+    return p.category === activeCategory;
+  });
+
+  if (userLocation) {
+    filtered.sort((a, b) => parseFloat(calculateDistance(userLocation.lat, userLocation.lng, a.lat, a.lng)) - parseFloat(calculateDistance(userLocation.lat, userLocation.lng, b.lat, b.lng)));
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state">ගැලපෙන ස්ථාන හමු වුණේ නැහැ.</div>`;
+    return;
+  }
+
+  filtered.forEach(place => {
+    let distText = "📍 දුර බැලීමට උඩ බොත්තම ඔබන්න";
+    let mapUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
+    if (userLocation) {
+      distText = `📍 ඔබේ ස්ථානයේ සිට: ${calculateDistance(userLocation.lat, userLocation.lng, place.lat, place.lng)} km`;
+      mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${place.lat},${place.lng}`;
+    }
+
+    const isFav = favorites.includes(place.name);
+    const isVisited = visitedPlaces.includes(place.name);
+    const card = document.createElement("div");
+    card.className = `card${place.name === highlightName ? " highlight-random" : ""}${isVisited ? " is-visited" : ""}`;
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        <img src="${place.image || `https://via.placeholder.com/800x500/0f766e/ffffff?text=${encodeURIComponent(place.name)}`}" alt="${place.name}" loading="lazy" />
+        <button type="button" class="visited-btn ${isVisited ? "active" : ""}">${isVisited ? "✅ ගියා" : "☐ ගියාද?"}</button>
+        <button type="button" class="fav-btn ${isFav ? "active" : ""}">${isFav ? "❤️" : "🤍"}</button>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${place.name}</div>
+        <div class="card-desc">${place.desc}</div>
+        <div class="distance-badge">${distText}</div>
+        <div class="card-actions">
+          <a class="map-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Google Maps</a>
+          <button type="button" class="share-btn">📤 Share</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+
+    card.querySelector(".visited-btn").addEventListener("click", () => toggleVisited(place.name));
+    card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(place.name));
+    card.querySelector(".share-btn").addEventListener("click", async () => {
+      if (navigator.share) { try { await navigator.share({ title: place.name, text: place.desc, url: mapUrl }); } catch (e) {} }
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(`${place.name} - ${mapUrl}`); }
+    });
+
+    if (!place.image && place.wikiTitle) {
+      const img = card.querySelector("img");
+      fetchWikiImage(place.wikiTitle).then(url => { if (url) { place.image = url; img.src = url; } });
+    }
+  });
+}
+
+const searchInput = document.getElementById("searchInput");
+if (searchInput) searchInput.addEventListener("input", (e) => renderPlaces(e.target.value));
+
+document.querySelectorAll(".filter-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    activeCategory = chip.dataset.category;
+    renderPlaces(searchInput ? searchInput.value : "");
+  });
+});
+
+const locBtn = document.getElementById("locBtn");
+if (locBtn) {
+  locBtn.addEventListener("click", () => {
+    const status = document.getElementById("statusMsg");
+    if (!navigator.geolocation) return;
+    if (status) status.textContent = "ඔබේ ස්ථානය සොයමින් පවතී...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (status) status.textContent = "✅ දුර හරියටම ගණනය කළා!";
+        renderPlaces(searchInput ? searchInput.value : "");
+      },
+      () => { if (status) status.textContent = "Location permission දෙන්න."; }
+    );
+  });
+}
+
+const randomBtn = document.getElementById("randomBtn");
+if (randomBtn) {
+  randomBtn.addEventListener("click", () => {
+    const picked = places[Math.floor(Math.random() * places.length)];
+    renderPlaces("", picked.name);
+    document.querySelector(".card.highlight-random")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+const scrollTopBtn = document.getElementById("scrollTopBtn");
+if (scrollTopBtn) {
+  window.addEventListener("scroll", () => scrollTopBtn.classList.toggle("show", window.scrollY > 350));
+  scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
+updateProgressBar();
+renderPlaces();
