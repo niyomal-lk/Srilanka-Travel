@@ -204,5 +204,24 @@ if (scrollTopBtn) {
   scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
 
+(function initClipSwitcher() {
+  const frame = document.getElementById("lankaClipFrame");
+  const label = document.getElementById("clipLabel");
+  const pills = document.querySelectorAll(".clip-pill");
+  if (!frame || !pills.length) return;
+
+  pills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      pills.forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+
+      const start = pill.dataset.start || "0";
+      const title = pill.dataset.title || "Sri Lanka Clip";
+      frame.src = `https://www.youtube.com/embed/frm7pr4nUao?start=${start}&autoplay=1&rel=0&playsinline=1`;
+      if (label) label.textContent = `${title} — 8K Earth Wonders`;
+    });
+  });
+})();
+
 updateProgressBar();
 renderPlaces();
