@@ -37,6 +37,13 @@ try { visitedPlaces = JSON.parse(localStorage.getItem("lankago_visited") || "[]"
 function saveFavorites() { localStorage.setItem("lankago_favorites", JSON.stringify(favorites)); }
 function saveVisited() { localStorage.setItem("lankago_visited", JSON.stringify(visitedPlaces)); }
 
+function fallbackSvg(label) {
+  const safe = String(label).replace(/[<>&"]/g, "");
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#0f766e"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="28" font-weight="700">${safe}</text></svg>`
+  )}`;
+}
+
 function toggleFavorite(name) {
   favorites = favorites.includes(name) ? favorites.filter(i => i !== name) : [...favorites, name];
   saveFavorites();
@@ -130,7 +137,7 @@ function renderPlaces(filterText = "", highlightName = "") {
     card.className = `card${place.name === highlightName ? " highlight-random" : ""}${isVisited ? " is-visited" : ""}`;
     card.innerHTML = `
       <div class="card-img-wrap">
-        <img src="${place.image || `https://via.placeholder.com/800x500/0f766e/ffffff?text=${encodeURIComponent(place.name)}`}" alt="${place.name}" loading="lazy" />
+        <img src="${place.image || fallbackSvg(place.wikiTitle || place.name)}" alt="${place.name}" />
         <button type="button" class="visited-btn ${isVisited ? "active" : ""}">${isVisited ? "✅ ගියා" : "☐ ගියාද?"}</button>
         <button type="button" class="fav-btn ${isFav ? "active" : ""}">${isFav ? "❤️" : "🤍"}</button>
       </div>
@@ -146,6 +153,13 @@ function renderPlaces(filterText = "", highlightName = "") {
     `;
     container.appendChild(card);
 
+    const img = card.querySelector("img");
+    if (img) {
+      img.addEventListener("error", () => {
+        img.src = fallbackSvg(place.wikiTitle || place.name);
+      });
+    }
+
     card.querySelector(".visited-btn").addEventListener("click", () => toggleVisited(place.name));
     card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(place.name));
     card.querySelector(".share-btn").addEventListener("click", async () => {
@@ -154,8 +168,12 @@ function renderPlaces(filterText = "", highlightName = "") {
     });
 
     if (!place.image && place.wikiTitle) {
-      const img = card.querySelector("img");
-      fetchWikiImage(place.wikiTitle).then(url => { if (url) { place.image = url; img.src = url; } });
+      fetchWikiImage(place.wikiTitle).then(url => {
+        if (url && img) {
+          place.image = url;
+          img.src = url;
+        }
+      });
     }
   });
 }
@@ -203,25 +221,6 @@ if (scrollTopBtn) {
   window.addEventListener("scroll", () => scrollTopBtn.classList.toggle("show", window.scrollY > 350));
   scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
-
-(function initClipSwitcher() {
-  const frame = document.getElementById("lankaClipFrame");
-  const label = document.getElementById("clipLabel");
-  const pills = document.querySelectorAll(".clip-pill");
-  if (!frame || !pills.length) return;
-
-  pills.forEach(pill => {
-    pill.addEventListener("click", () => {
-      pills.forEach(p => p.classList.remove("active"));
-      pill.classList.add("active");
-
-      const start = pill.dataset.start || "0";
-      const title = pill.dataset.title || "Sri Lanka Clip";
-      frame.src = `https://www.youtube.com/embed/frm7pr4nUao?start=${start}&autoplay=1&rel=0&playsinline=1`;
-      if (label) label.textContent = `${title} — 8K Earth Wonders`;
-    });
-  });
-})();
 
 updateProgressBar();
 renderPlaces();
