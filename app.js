@@ -31,42 +31,20 @@ let activeCategory = "all";
 let favorites = [];
 let visitedPlaces = [];
 
-try {
-  favorites = JSON.parse(localStorage.getItem("lankago_favorites") || "[]");
-} catch (e) {
-  favorites = [];
-}
+try { favorites = JSON.parse(localStorage.getItem("lankago_favorites") || "[]"); } catch (e) {}
+try { visitedPlaces = JSON.parse(localStorage.getItem("lankago_visited") || "[]"); } catch (e) {}
 
-try {
-  visitedPlaces = JSON.parse(localStorage.getItem("lankago_visited") || "[]");
-} catch (e) {
-  visitedPlaces = [];
-}
-
-function saveFavorites() {
-  localStorage.setItem("lankago_favorites", JSON.stringify(favorites));
-}
-
-function saveVisited() {
-  localStorage.setItem("lankago_visited", JSON.stringify(visitedPlaces));
-}
+function saveFavorites() { localStorage.setItem("lankago_favorites", JSON.stringify(favorites)); }
+function saveVisited() { localStorage.setItem("lankago_visited", JSON.stringify(visitedPlaces)); }
 
 function toggleFavorite(name) {
-  if (favorites.includes(name)) {
-    favorites = favorites.filter(item => item !== name);
-  } else {
-    favorites.push(name);
-  }
+  favorites = favorites.includes(name) ? favorites.filter(i => i !== name) : [...favorites, name];
   saveFavorites();
   renderPlaces(searchInput ? searchInput.value : "");
 }
 
 function toggleVisited(name) {
-  if (visitedPlaces.includes(name)) {
-    visitedPlaces = visitedPlaces.filter(item => item !== name);
-  } else {
-    visitedPlaces.push(name);
-  }
+  visitedPlaces = visitedPlaces.includes(name) ? visitedPlaces.filter(i => i !== name) : [...visitedPlaces, name];
   saveVisited();
   updateProgressBar();
   renderPlaces(searchInput ? searchInput.value : "");
@@ -76,87 +54,35 @@ function updateProgressBar() {
   const total = places.length;
   const done = visitedPlaces.filter(name => places.some(p => p.name === name)).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
-
-  const progressText = document.getElementById("progressText");
-  const progressFill = document.getElementById("progressFill");
-  if (progressText) progressText.textContent = `${done} / ${total} (${pct}%)`;
-  if (progressFill) progressFill.style.width = `${pct}%`;
+  const t = document.getElementById("progressText");
+  const f = document.getElementById("progressFill");
+  if (t) t.textContent = `${done} / ${total} (${pct}%)`;
+  if (f) f.style.width = `${pct}%`;
 }
 
 function applyTheme(mode) {
   const isDark = mode === "dark";
   document.body.classList.toggle("dark", isDark);
-  const themeBtn = document.getElementById("themeBtn");
-  if (themeBtn) {
-    themeBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
-  }
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) {
-    metaTheme.setAttribute("content", isDark ? "#042f2e" : "#0f766e");
-  }
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
   localStorage.setItem("lankago_theme", isDark ? "dark" : "light");
 }
 
 (function initTheme() {
   const saved = localStorage.getItem("lankago_theme");
-  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  applyTheme(saved || (prefersDark ? "dark" : "light"));
-
-  const themeBtn = document.getElementById("themeBtn");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const next = document.body.classList.contains("dark") ? "light" : "dark";
-      applyTheme(next);
-    });
-  }
+  applyTheme(saved || "light");
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.addEventListener("click", () => applyTheme(document.body.classList.contains("dark") ? "light" : "dark"));
 })();
 
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return (R * c).toFixed(1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
 }
 
 async function fetchWikiImage(wikiTitle) {
   try {
-    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    return (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || null;
-  } catch (e) {
-    return null;
-  }
-}
-
-function renderPlaces(filterText = "", highlightName = "") {
-  const container = document.getElementById("placesContainer");
-  if (!container) return;
-  container.innerHTML = "";
-
-  const query = filterText.toLowerCase();
-  let filtered = places.filter(p => {
-    const matchesSearch = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
-    if (!matchesSearch) return false;
-    if (activeCategory === "all") return true;
-    if (activeCategory === "favorites") return favorites.includes(p.name);
-    if (activeCategory === "visited") return visitedPlaces.includes(p.name);
-    return p.category === activeCategory;
-  });
-
-  if (userLocation) {
-    filtered = [...filtered].sort((a, b) => {
-      const da = parseFloat(calculateDistance(userLocation.lat, userLocation.lng, a.lat, a.lng));
-      const db = parseFloat(calculateDistance(userLocation.lat, userLocation.lng, b.lat, b.lng));
-      return da - db;
-    });
-  }
-
-  if (filtered.length === 0) {
-    const emptyMsg =
-      activeCategory === "favorites"
+    const res = await fetch
