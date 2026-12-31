@@ -31,6 +31,7 @@
     <div class="controls">
       <input type="text" id="searchInput" placeholder="ස්ථානයක් සොයන්න... (උදා: Sigiriya, Ella)" />
       <button id="locBtn" type="button">📍 මගේ දුර පෙන්වන්න</button>
+      <button id="randomBtn" type="button">🎲 Surprise Me</button>
     </div>
     <div id="filterBar" class="filter-bar">
       <button type="button" class="filter-chip active" data-category="all">All</button>
@@ -39,14 +40,27 @@
       <button type="button" class="filter-chip" data-category="heritage">🏛️ Heritage</button>
       <button type="button" class="filter-chip" data-category="wildlife">🐘 Wildlife</button>
       <button type="button" class="filter-chip" data-category="favorites">❤️ Favorites</button>
+      <button type="button" class="filter-chip" data-category="visited">✅ Visited</button>
     </div>
     <p id="statusMsg"></p>
   </header>
 
   <main>
+    <!-- Travel Progress Bar -->
+    <div class="progress-wrapper">
+      <div class="progress-header">
+        <span>🇱🇰 ඔබේ ශ්‍රී ලංකා සංචාරක ප්‍රගතිය</span>
+        <strong id="progressText">0 / 25 (0%)</strong>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
     <div id="placesContainer" class="grid"></div>
   </main>
-<section class="emergency-section" id="emergency">
+
+  <section class="emergency-section" id="emergency">
     <div class="emergency-box">
       <h3>🚨 හදිසි ඇමතුම් සහ සංචාරක තොරතුරු</h3>
       <p class="emergency-sub">හදිසි අවස්ථාවකදී පහළ අංක මත click කර කෙලින්ම ඇමතුමක් ලබාගන්න.</p>
@@ -96,6 +110,7 @@
       </div>
     </div>
   </section>
+
   <footer class="about-section">
     <div class="about-box">
       <h3>About</h3>
@@ -107,6 +122,8 @@
       </p>
     </div>
   </footer>
+
+  <button id="scrollTopBtn" type="button" class="scroll-top-btn" aria-label="Scroll to top">⬆️</button>
 
   <script src="app.js"></script>
   <script>
