@@ -57,105 +57,40 @@
       </div>
     </div>
 
+    <!-- Featured Travel Video Clips (In-App) -->
+    <section class="video-section" aria-label="Featured Sri Lanka Travel Clips">
+      <div class="video-card">
+        <div class="video-header">
+          <div>
+            <h3>🎬 Sri Lanka Highlights (Clips)</h3>
+            <p id="clipLabel">Sigiriya Lion Rock — 8K Earth Wonders</p>
+          </div>
+          <div class="clip-pills" id="clipPills">
+            <button type="button" class="clip-pill active" data-start="123" data-title="Sigiriya Lion Rock">Sigiriya</button>
+            <button type="button" class="clip-pill" data-start="366" data-title="Nine Arches Bridge (Ella)">Ella</button>
+            <button type="button" class="clip-pill" data-start="559" data-title="Mirissa Beach">Mirissa</button>
+            <button type="button" class="clip-pill" data-start="1636" data-title="Galle Dutch Fort">Galle</button>
+            <button type="button" class="clip-pill" data-start="2228" data-title="Kandy">Kandy</button>
+            <button type="button" class="clip-pill" data-start="2456" data-title="Nuwara Eliya">Nuwara Eliya</button>
+          </div>
+        </div>
+        <div class="video-frame-wrap">
+          <iframe
+            id="lankaClipFrame"
+            src="https://www.youtube.com/embed/frm7pr4nUao?start=123&rel=0&playsinline=1"
+            title="Wonders of Sri Lanka Clip"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
     <div id="placesContainer" class="grid"></div>
   </main>
 
   <section class="emergency-section" id="emergency">
     <div class="emergency-box">
-      <h3>🚨 හදිසි ඇමතුම් සහ සංචාරක තොරතුරු</h3>
-      <p class="emergency-sub">හදිසි අවස්ථාවකදී පහළ අංක මත click කර කෙලින්ම ඇමතුමක් ලබාගන්න.</p>
-      <div class="emergency-grid">
-        <a href="tel:119" class="emergency-card">
-          <span class="e-icon">🚓</span>
-          <div>
-            <strong>පොලිස් හදිසි ඇමතුම්</strong>
-            <span class="e-num">119</span>
-          </div>
-        </a>
-        <a href="tel:1990" class="emergency-card">
-          <span class="e-icon">🚑</span>
-          <div>
-            <strong>සුව සැරිය ගිලන් රථ</strong>
-            <span class="e-num">1990</span>
-          </div>
-        </a>
-        <a href="tel:1912" class="emergency-card">
-          <span class="e-icon">ℹ️</span>
-          <div>
-            <strong>සංචාරක තොරතුරු (Tourism)</strong>
-            <span class="e-num">1912</span>
-          </div>
-        </a>
-        <a href="tel:0112421052" class="emergency-card">
-          <span class="e-icon">👮</span>
-          <div>
-            <strong>සංචාරක පොලිසිය (කොළඹ)</strong>
-            <span class="e-num">011 242 1052</span>
-          </div>
-        </a>
-        <a href="tel:110" class="emergency-card">
-          <span class="e-icon">🚒</span>
-          <div>
-            <strong>ගිනි නිවීමේ සේවය</strong>
-            <span class="e-num">110</span>
-          </div>
-        </a>
-        <a href="tel:117" class="emergency-card">
-          <span class="e-icon">⚠️</span>
-          <div>
-            <strong>ආපදා කළමනාකරණ (DMC)</strong>
-            <span class="e-num">117</span>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <footer class="about-section">
-    <div class="about-box">
-      <h3>About</h3>
-      <p>
-        Special thanks to <strong>Rayan Peiris</strong> and <strong>Sadew Gimantha</strong> for helping me build and improve Lanka Go.
-      </p>
-      <p class="about-share">
-        Enjoying Lanka Go? Please share this app with your friends and family!
-      </p>
-    </div>
-  </footer>
-
-  <button id="scrollTopBtn" type="button" class="scroll-top-btn" aria-label="Scroll to top">⬆️</button>
-
-  <script src="app.js"></script>
-  <script>
-    (function () {
-      var btn = document.getElementById("installBtn");
-      if (!btn) return;
-
-      var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      var isAndroidApp = /wv|WebView/i.test(navigator.userAgent);
-      var alreadyDownloaded = localStorage.getItem("lankago_apk_downloaded") === "true";
-
-      if (isStandalone || isAndroidApp || alreadyDownloaded) {
-        btn.style.display = "none";
-      }
-
-      btn.addEventListener("click", function () {
-        localStorage.setItem("lankago_apk_downloaded", "true");
-        setTimeout(function () {
-          btn.style.display = "none";
-        }, 1500);
-      });
-    })();
-
-    setTimeout(function () {
-      var splash = document.getElementById("splash-screen");
-      if (splash) {
-        splash.style.opacity = "0";
-        splash.style.visibility = "hidden";
-        splash.style.pointerEvents = "none";
-        setTimeout(function () { splash.remove(); }, 600);
-      }
-    }, 1500);
-  </script>
-</body>
-</html>
+      <h3>🚨 හදිසි ඇමතුම් සහ සං
