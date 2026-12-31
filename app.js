@@ -29,6 +29,7 @@ const places = [
 let userLocation = null;
 let activeCategory = "all";
 let favorites = [];
+let visitedPlaces = [];
 
 try {
   favorites = JSON.parse(localStorage.getItem("lankago_favorites") || "[]");
@@ -36,8 +37,18 @@ try {
   favorites = [];
 }
 
+try {
+  visitedPlaces = JSON.parse(localStorage.getItem("lankago_visited") || "[]");
+} catch (e) {
+  visitedPlaces = [];
+}
+
 function saveFavorites() {
   localStorage.setItem("lankago_favorites", JSON.stringify(favorites));
+}
+
+function saveVisited() {
+  localStorage.setItem("lankago_visited", JSON.stringify(visitedPlaces));
 }
 
 function toggleFavorite(name) {
@@ -48,6 +59,28 @@ function toggleFavorite(name) {
   }
   saveFavorites();
   renderPlaces(searchInput ? searchInput.value : "");
+}
+
+function toggleVisited(name) {
+  if (visitedPlaces.includes(name)) {
+    visitedPlaces = visitedPlaces.filter(item => item !== name);
+  } else {
+    visitedPlaces.push(name);
+  }
+  saveVisited();
+  updateProgressBar();
+  renderPlaces(searchInput ? searchInput.value : "");
+}
+
+function updateProgressBar() {
+  const total = places.length;
+  const done = visitedPlaces.filter(name => places.some(p => p.name === name)).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  const progressText = document.getElementById("progressText");
+  const progressFill = document.getElementById("progressFill");
+  if (progressText) progressText.textContent = `${done} / ${total} (${pct}%)`;
+  if (progressFill) progressFill.style.width = `${pct}%`;
 }
 
 function applyTheme(mode) {
@@ -101,112 +134,29 @@ async function fetchWikiImage(wikiTitle) {
   }
 }
 
-function renderPlaces(filterText = "") {
+function renderPlaces(filterText = "", highlightName = "") {
   const container = document.getElementById("placesContainer");
   if (!container) return;
   container.innerHTML = "";
 
   const query = filterText.toLowerCase();
-  const filtered = places.filter(p => {
+  let filtered = places.filter(p => {
     const matchesSearch = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
     if (!matchesSearch) return false;
     if (activeCategory === "all") return true;
     if (activeCategory === "favorites") return favorites.includes(p.name);
+    if (activeCategory === "visited") return visitedPlaces.includes(p.name);
     return p.category === activeCategory;
   });
 
-  if (filtered.length === 0) {
-    container.innerHTML = `<div class="empty-state">${activeCategory === "favorites" ? "තාම Favorites වලට තැනක් add කරලා නැහැ. ❤️ icon එක ඔබලා save කරගන්න!" : "ගැලපෙන ස්ථාන හමු වුණේ නැහැ."}</div>`;
-    return;
+  if (userLocation) {
+    filtered = [...filtered].sort((a, b) => {
+      const da = parseFloat(calculateDistance(userLocation.lat, userLocation.lng, a.lat, a.lng));
+      const db = parseFloat(calculateDistance(userLocation.lat, userLocation.lng, b.lat, b.lng));
+      return da - db;
+    });
   }
 
-  filtered.forEach(place => {
-    let distText = "📍 දුර බැලීමට උඩ බොත්තම ඔබන්න";
-    let mapUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
-
-    if (userLocation) {
-      const km = calculateDistance(userLocation.lat, userLocation.lng, place.lat, place.lng);
-      distText = `📍 ඔබේ ස්ථානයේ සිට: ${km} km`;
-      mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${place.lat},${place.lng}`;
-    }
-
-    const isFav = favorites.includes(place.name);
-    const fallbackImg = `https://via.placeholder.com/800x500/0f766e/ffffff?text=${encodeURIComponent(place.name)}`;
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `
-      <div class="card-img-wrap">
-        <img src="${place.image || fallbackImg}" alt="${place.name}" loading="lazy" />
-        <button type="button" class="fav-btn ${isFav ? "active" : ""}" aria-label="Save to favorites">${isFav ? "❤️" : "🤍"}</button>
-      </div>
-      <div class="card-body">
-        <div class="card-title">${place.name}</div>
-        <div class="card-desc">${place.desc}</div>
-        <div class="distance-badge">${distText}</div>
-        <a class="map-btn" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Google Maps වලින් යන්න</a>
-      </div>
-    `;
-    container.appendChild(card);
-
-    const favBtn = card.querySelector(".fav-btn");
-    if (favBtn) {
-      favBtn.addEventListener("click", () => toggleFavorite(place.name));
-    }
-
-    if (!place.image && place.wikiTitle) {
-      const imgEl = card.querySelector("img");
-      fetchWikiImage(place.wikiTitle).then(url => {
-        if (url && imgEl) {
-          place.image = url;
-          imgEl.src = url;
-        }
-      });
-    }
-  });
-}
-
-const searchInput = document.getElementById("searchInput");
-if (searchInput) {
-  searchInput.addEventListener("input", (e) => renderPlaces(e.target.value));
-}
-
-document.querySelectorAll(".filter-chip").forEach(chip => {
-  chip.addEventListener("click", () => {
-    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
-    chip.classList.add("active");
-    activeCategory = chip.dataset.category;
-    renderPlaces(searchInput ? searchInput.value : "");
-  });
-});
-
-const locBtn = document.getElementById("locBtn");
-if (locBtn) {
-  locBtn.addEventListener("click", () => {
-    const status = document.getElementById("statusMsg");
-    if (!navigator.geolocation) {
-      if (status) status.textContent = "ඔබේ browser එක GPS support කරන්නේ නැහැ.";
-      return;
-    }
-    if (status) status.textContent = "ඔබේ ස්ථානය සොයමින් පවතී...";
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        if (status) status.textContent = "✅ දුර හරියටම ගණනය කළා!";
-        renderPlaces(searchInput ? searchInput.value : "");
-      },
-      () => {
-        if (status) status.textContent = "Location permission දීලා නැහැ. Settings වලින් Allow කරන්න.";
-      }
-    );
-  });
-}
-
-renderPlaces();
-
-function hideSplashScreen() {
-  const splash = document.getElementById("splash-screen");
-  if (splash) splash.classList.add("hide");
-}
-
-document.addEventListener("DOMContentLoaded", () => setTimeout(hideSplashScreen, 1500));
-setTimeout(hideSplashScreen, 3000);
+  if (filtered.length === 0) {
+    const emptyMsg =
+      activeCategory === "favorites"
